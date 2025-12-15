@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Скачай миллион чисел</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #87CEEB, #FFB6C1, #4682B4, #DB7093);
+            font-family: 'Arial', sans-serif;
+            gap: 20px;
+            text-align: center;
+        }
+        .message {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: -2px -2px 0 black, 2px -2px 0 black, -2px 2px 0 black, 2px 2px 0 black;
+            padding: 20px;
+            border-radius: 15px;
+            background-color: rgba(0, 0, 0, 0.4);
+            letter-spacing: 1px;
+            max-width: 80%;
+        }
+        .input-container {
+            width: 80%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .input-label {
+            color: white;
+            font-size: 1.2rem;
+            text-align: left;
+            margin-left: 5px;
+        }
+        #suffixInput {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #FF4500;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        #suffixInput:focus {
+            border-color: #E63900;
+        }
+        .btn {
+            padding: 20px 60px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            background-color: #FF4500;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        .btn:hover {
+            background-color: #E63900;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.4);
+        }
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+        .info {
+            color: white;
+            background-color: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 80%;
+            font-size: 1rem;
+            line-height: 1.6;
+            text-align: left;
+        }
+        .info strong {
+            color: #FF4500;
+        }
+    </style>
+</head>
+<body>
+    <div class="message">Скачать 1 миллион чисел .txt от Apcen64uk</div>
+    <div class="input-container">
+        <label class="input-label" for="suffixInput">Что вы хотите написать к строкам через пробел? 😉<br>
+            <small style="opacity: 0.7;">(пробелы в начале/конце сохраняются)</small>
+        </label>
+        <input type="text" id="suffixInput" placeholder="Например:  Я тебя люблю ❤️  ">
+    </div>
+    <button class="btn" id="downloadBtn">скачать 6 МБ</button>
+    <div class="info">
+        <strong>Где найти файл после скачивания:</strong><br>
+        На Windows: Рабочий стол → Загрузки → million_numbers.txt<br>
+        Стандарт: C:\Пользователи\Имя пользователя\Загрузки\million_numbers.txt<br><br>
+        На Android: Внутренняя память → Download (или Загрузки) → million_numbers.txt<br>
+        Иногда: Внутренняя память → Android → data → [ваш браузер] → files → Download → million_numbers.txt<br><br>
+        На iOS: Приложение «Файлы» → вкладка «Обзор» → На iPhone (или На iPad) → Загрузки → million_numbers.txt
+    </div>
+    <script>
+        const downloadBtn = document.getElementById('downloadBtn');
+        const suffixInput = document.getElementById('suffixInput');
+
+        function calculateFileSize(suffix = '') {
+            let totalBytes = 0;
+            for (let i = 1; i <= 1000000; i++) {
+                const numberStr = i.toString();
+                const line = numberStr + suffix + '\n';
+                for (let j = 0; j < line.length; j++) {
+                    const charCode = line.charCodeAt(j);
+                    if (charCode <= 0x7F) totalBytes += 1;
+                    else if (charCode <= 0x7FF) totalBytes += 2;
+                    else if (charCode <= 0xFFFF) totalBytes += 3;
+                    else totalBytes += 4;
+                }
+            }
+            const mb = totalBytes / (1024 * 1024);
+            return Math.ceil(mb * 10) / 10;
+        }
+
+        suffixInput.addEventListener('input', function() {
+            const suffix = this.value;
+            if (suffix.length > 0) {
+                const sizeMB = calculateFileSize(suffix);
+                downloadBtn.textContent = `Скачать приблизительно ${sizeMB.toFixed(1)} МБ`;
+            } else {
+                downloadBtn.textContent = 'скачать 6 МБ';
+            }
+        });
+
+        function generateAndDownload() {
+            const suffix = suffixInput.value;
+            const numbers = [];
+            for (let i = 1; i <= 1000000; i++) {
+                numbers.push(i.toString() + (suffix.length > 0 ? suffix : ''));
+            }
+            const content = numbers.join('\n');
+            const blob = new Blob([content], { type: 'text/plain; charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'million_numbers.txt';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(link.href);
+        }
+
+        if (suffixInput.value.length > 0) {
+            const sizeMB = calculateFileSize(suffixInput.value);
+            downloadBtn.textContent = `Скачать приблизительно ${sizeMB.toFixed(1)} МБ`;
+        }
+
+        downloadBtn.addEventListener('click', generateAndDownload);
+    </script>
+</body>
+</html>
